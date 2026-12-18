@@ -247,7 +247,7 @@ def classificar_mes(
     )
 
     tempo = pd.DataFrame({
-        "MES": saida["MES"], "REGIAO": saida["REGIAO"], "GRUPO_BENEFICIO": saida["GRUPO_BENEFICIO"],
+        "MES": saida["MES"], "UF": saida["UF"], "REGIAO": saida["REGIAO"], "GRUPO_BENEFICIO": saida["GRUPO_BENEFICIO"],
         "DESPACHO": saida["DESPACHO"], "FAIXA_DIAS": faixa(dias_despacho, FAIXAS_DIAS),
     }).dropna(subset=["FAIXA_DIAS"])
     tempo = tempo.groupby(list(tempo.columns), observed=True).size().reset_index(name="QTD_CONCESSOES")

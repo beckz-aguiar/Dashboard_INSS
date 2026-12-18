@@ -1,4 +1,4 @@
-"""Roda o pipeline completo, na ordem: download -> padronização -> população -> agregação.
+"""Roda o pipeline completo: download -> padronização -> população -> agregação -> dados do painel web.
 
 Cada etapa é incremental (pula o que já foi feito), então para atualizar o dashboard com
 um mês novo basta rodar:
@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 PASTA = Path(__file__).resolve().parent
-ETAPAS = ["baixar.py", "padronizar.py", "populacao.py", "agregar.py"]
+ETAPAS = ["baixar.py", "padronizar.py", "populacao.py", "agregar.py", "exportar_web.py"]
 
 
 def main() -> int:
@@ -22,7 +22,7 @@ def main() -> int:
         if resultado.returncode != 0:
             print(f"A etapa {etapa} falhou (código {resultado.returncode}); interrompendo.")
             return resultado.returncode
-    print("\nPipeline concluído. Bases do dashboard em dados/processados/.")
+    print("\nPipeline concluído. Bases em dados/processados/ e painel em docs/.")
     return 0
 
 

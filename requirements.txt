@@ -1,6 +1,5 @@
+# O painel (docs/) é HTML estático e não precisa de Python.
+# Estas dependências são do pipeline que baixa e prepara os dados (pipeline/*.py).
 pandas==2.2.3
-python-dateutil==2.9.0.post0
-openpyxl==3.1.5
 pyarrow==20.0.0
-streamlit==1.45.0
-plotly==6.0.1
+python-calamine==0.11.0
