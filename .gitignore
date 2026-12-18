@@ -148,3 +148,8 @@ desktop.ini
 output/base_final.csv
 # Ou, para ignorar tudo na pasta output:
 # output/
+# Pipeline: arquivos brutos (~3 GB) e microdados intermediários são regerados pelos scripts
+dados/brutos/
+dados/intermediarios/
+dados/processados/microdados/
+*.parcial

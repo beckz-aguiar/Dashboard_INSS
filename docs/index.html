@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benefícios concedidos pelo INSS</title>
+  <meta name="description" content="Painel interativo com todos os benefícios concedidos pelo INSS desde junho de 2023, a partir dos dados abertos do governo.">
+  <link rel="stylesheet" href="assets/estilo.css">
+  <script>
+    // Aplica o tema salvo antes da pintura, para não piscar.
+    (function () {
+      var t = localStorage.getItem("tema");
+      if (t === "claro" || t === "escuro") document.documentElement.dataset.theme = t === "claro" ? "light" : "dark";
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js" defer></script>
+  <script src="assets/painel.js" defer></script>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="topo__texto">
+      <p class="sobretitulo">Dados abertos do INSS</p>
+      <h1>Benefícios concedidos pelo INSS</h1>
+      <p class="subtitulo" id="subtitulo">Carregando dados…</p>
+    </div>
+    <button class="botao-tema" id="botao-tema" type="button" aria-label="Alternar tema claro/escuro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+    </button>
+  </header>
+
+  <nav class="filtros" aria-label="Filtros">
+    <div class="filtros__linha">
+      <label class="campo">
+        <span class="campo__rotulo">Período</span>
+        <select id="filtro-periodo"></select>
+      </label>
+      <div class="campo campo--intervalo" id="intervalo" hidden>
+        <label><span class="campo__rotulo">De</span><select id="filtro-inicio"></select></label>
+        <label><span class="campo__rotulo">Até</span><select id="filtro-fim"></select></label>
+      </div>
+      <label class="campo">
+        <span class="campo__rotulo">Local de residência</span>
+        <select id="filtro-local"></select>
+      </label>
+      <div class="campo campo--chips">
+        <span class="campo__rotulo" id="rotulo-grupos">Grupo de benefício</span>
+        <div class="chips" id="filtro-grupos" role="group" aria-labelledby="rotulo-grupos"></div>
+      </div>
+      <button class="botao-limpar" id="limpar" type="button">Limpar filtros</button>
+    </div>
+  </nav>
+
+  <main id="conteudo" aria-busy="true">
+    <section class="secao" aria-labelledby="t-visao">
+      <h2 id="t-visao">Visão geral</h2>
+      <div class="kpis" id="kpis"></div>
+      <div class="grade">
+        <article class="cartao cartao--largo" data-grafico="serie">
+          <header class="cartao__topo">
+            <div><h3>Concessões por mês</h3><p class="cartao__nota" data-nota>Por grande grupo de benefício</p></div>
+            <button class="botao-tabela" type="button" aria-pressed="false">Tabela</button>
+          </header>
+          <div class="grafico grafico--alto" role="img"></div>
+          <div class="tabela" hidden></div>
+        </article>
+        <article class="cartao cartao--largo" data-grafico="grupos">
+          <header class="cartao__topo">
+            <div><h3>Por tipo de benefício</h3><p class="cartao__nota" data-nota>Total no período</p></div>
+            <button class="botao-tabela" type="button" aria-pressed="false">Tabela</button>
+          </header>
+          <div class="grafico" role="img"></div>
+          <div class="tabela" hidden></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="t-onde">
+      <h2 id="t-onde">Onde</h2>
+      <p class="secao__intro">Concessões por 100 mil habitantes por mês, pela UF de residência do beneficiário. Clique em um estado para filtrar o painel.</p>
+      <div class="grade">
+        <article class="cartao" data-grafico="mapa">
+          <header class="cartao__topo">
+            <div><h3>Mapa por UF</h3><p class="cartao__nota" data-nota>Concessões por 100 mil hab. por mês</p></div>
+            <button class="botao-tabela" type="button" aria-pressed="false">Tabela</button>
+          </header>
+          <div class="grafico grafico--mapa" role="img"></div>
+          <div class="tabela" hidden></div>
+        </article>
+        <article class="cartao" data-grafico="ranking-uf">
+          <header class="cartao__topo">
+            <div><h3>Ranking das UFs</h3><p class="cartao__nota" data-nota>Concessões por 100 mil hab. por mês</p></div>
+            <button class="botao-tabela" type="button" aria-pressed="false">Tabela</button>
+          </header>
+          <div class="grafico grafico--mapa" role="img"></div>
+          <div class="tabela" hidden></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="t-quem">
+      <h2 id="t-quem">Quem recebe</h2>
+      <div class="kpis kpis--sexo" id="kpis-sexo"></div>
+      <div class="grade">
+        <article class="cartao" data-grafico="piramide">
+          <header class="cartao__topo">
+            <div><h3>Idade e sexo</h3><p class="cartao__nota" data-nota>Idade na data de início do benefício</p></div>
+            <button class="botao-tabela" type="button" aria-pressed="false">Tabela</button>
+          </header>
+          <div class="grafico" role="img"></div>
+          <div class="tabela" hidden></div>
+        </article>
+        <article class="cartao" data-grafico="filiacao">
+          <header class="cartao__topo">
+            <div><h3>Forma de filiação</h3><p class="cartao__nota" data-nota>Vínculo do segurado com a Previdência</p></div>
+            <button class="botao-tabela" type="button" aria-pressed="false">Tabela</button>
+          </header>
+          <div class="grafico" role="img"></div>
+          <div class="tabela" hidden></div>
+        </article>
+        <article class="cartao cartao--largo" data-grafico="clientela">
+          <header class="cartao__topo">
+            <div><h3>Clientela urbana e rural</h3><p class="cartao__nota" data-nota>Participação no total de concessões</p></div>
+            <button class="botao-tabela" type="button" aria-pressed="false">Tabela</button>
+          </header>
+          <div class="segmentos" role="img"></div>
+          <div class="tabela" hidden></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="t-saude">
+      <h2 id="t-saude">Saúde: motivos de incapacidade</h2>
+      <p class="secao__intro">Capítulo da CID-10 informado nos benefícios por incapacidade (temporária e permanente), auxílio-acidente e BPC à pessoa com deficiência.</p>
+      <div class="grade">
+        <article class="cartao" data-grafico="cid">
+          <header class="cartao__topo">
+            <div><h3>Principais motivos</h3><p class="cartao__nota" data-nota>% das concessões com CID informado</p></div>
+            <button class="botao-tabela" type="button" aria-pressed="false">Tabela</button>
+          </header>
+          <div class="grafico grafico--alto" role="img"></div>
+          <div class="tabela" hidden></div>
+        </article>
+        <article class="cartao" data-grafico="cid-mulheres">
+          <header class="cartao__topo">
+            <div><h3>Participação feminina por motivo</h3><p class="cartao__nota" data-nota>% de mulheres entre as concessões de cada capítulo</p></div>
+            <button class="botao-tabela" type="button" aria-pressed="false">Tabela</button>
+          </header>
+          <div class="grafico grafico--alto" role="img"></div>
+          <div class="tabela" hidden></div>
+        </article>
+        <article class="cartao cartao--largo" data-grafico="cid-tendencia">
+          <header class="cartao__topo">
+            <div><h3>Evolução dos três principais motivos</h3><p class="cartao__nota" data-nota>% das concessões com CID informado, por mês</p></div>
+            <button class="botao-tabela" type="button" aria-pressed="false">Tabela</button>
+          </header>
+          <div class="grafico" role="img"></div>
+          <div class="tabela" hidden></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="secao" aria-labelledby="t-como">
+      <h2 id="t-como">Como o benefício é concedido</h2>
+      <div class="grade">
+        <article class="cartao cartao--largo" data-grafico="despacho">
+          <header class="cartao__topo">
+            <div><h3>Tipo de despacho por mês</h3><p class="cartao__nota" data-nota>% das concessões do mês</p></div>
+            <button class="botao-tabela" type="button" aria-pressed="false">Tabela</button>
+          </header>
+          <div class="grafico grafico--alto" role="img"></div>
+          <div class="tabela" hidden></div>
+        </article>
+        <article class="cartao cartao--largo" data-grafico="tempo">
+          <header class="cartao__topo">
+            <div><h3>Tempo entre o início do benefício e o despacho</h3><p class="cartao__nota" data-nota>% das concessões. O início (DIB) pode ser anterior ao pedido, como em decisões judiciais com efeito retroativo.</p></div>
+            <button class="botao-tabela" type="button" aria-pressed="false">Tabela</button>
+          </header>
+          <div class="grafico" role="img"></div>
+          <div class="tabela" hidden></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <p><strong>Fontes.</strong> <span id="fontes"></span></p>
+    <p><strong>Notas.</strong> Taxas usam a população estimada pelo IBGE para o ano de cada mês, repartida por sexo conforme o Censo 2022. Quando o INSS não informa o município de residência (cerca de 7% dos casos), usa-se a UF da agência que concedeu o benefício.</p>
+    <p>Código e metodologia: <a href="https://github.com/beckz-aguiar/Dashboard_INSS">github.com/beckz-aguiar/Dashboard_INSS</a></p>
+  </footer>
+
+  <div class="dica" id="erro" role="alert" hidden></div>
+</body>
+</html>
