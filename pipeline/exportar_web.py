@@ -21,7 +21,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from referencias import FAIXAS_ETARIAS, UFS  # noqa: E402
+from referencias import FAIXAS_ETARIAS, MACRO_GRUPO, NOMES_UF, ORDEM_MACRO, UFS  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA_PROCESSADOS = RAIZ / "dados" / "processados"
@@ -31,32 +31,10 @@ URL_MALHA = (
     "?formato=application/vnd.geo+json&qualidade=minima&intrarregiao=UF"
 )
 
-# Os 12 grupos viram 6 grandes grupos nos gráficos de série (mais de 6 cores não se distinguem bem).
-MACRO_GRUPO = {
-    "Auxílio por incapacidade temporária": "Incapacidade temporária",
-    "Aposentadoria por idade": "Aposentadorias",
-    "Aposentadoria por tempo de contribuição": "Aposentadorias",
-    "Aposentadoria especial": "Aposentadorias",
-    "Aposentadoria por incapacidade permanente": "Aposentadorias",
-    "Salário-maternidade": "Salário-maternidade",
-    "BPC - Pessoa com deficiência": "BPC/LOAS",
-    "BPC - Pessoa idosa": "BPC/LOAS",
-    "Pensão por morte": "Pensão por morte",
-}
-ORDEM_MACRO = ["Incapacidade temporária", "Aposentadorias", "Salário-maternidade", "BPC/LOAS",
-               "Pensão por morte", "Outros benefícios"]
 ORDEM_DESPACHO = ["Concessão normal", "Análise documental (sem perícia presencial)", "Ação judicial",
                   "Art. 27, II do RPS", "Outros"]
 ORDEM_FAIXA_DIAS = ["Até 30 dias", "31 a 45 dias", "46 a 90 dias", "91 a 180 dias", "181 dias a 1 ano",
                     "Mais de 1 ano"]
-NOMES_UF = {
-    "RO": "Rondônia", "AC": "Acre", "AM": "Amazonas", "RR": "Roraima", "PA": "Pará", "AP": "Amapá",
-    "TO": "Tocantins", "MA": "Maranhão", "PI": "Piauí", "CE": "Ceará", "RN": "Rio Grande do Norte",
-    "PB": "Paraíba", "PE": "Pernambuco", "AL": "Alagoas", "SE": "Sergipe", "BA": "Bahia",
-    "MG": "Minas Gerais", "ES": "Espírito Santo", "RJ": "Rio de Janeiro", "SP": "São Paulo",
-    "PR": "Paraná", "SC": "Santa Catarina", "RS": "Rio Grande do Sul", "MS": "Mato Grosso do Sul",
-    "MT": "Mato Grosso", "GO": "Goiás", "DF": "Distrito Federal",
-}
 
 
 def ordem_por_total(df: pd.DataFrame, coluna: str, primeiros: list[str] | None = None,

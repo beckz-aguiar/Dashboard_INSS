@@ -152,4 +152,5 @@ output/base_final.csv
 dados/brutos/
 dados/intermediarios/
 dados/processados/microdados/
+dados/processados/powerbi/
 *.parcial

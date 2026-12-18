@@ -48,7 +48,7 @@ Filtros por período, local de residência (região ou UF, inclusive clicando no
 ```
  API do INSS ──► baixar.py ──► padronizar.py ──► agregar.py ──► exportar_web.py ──► docs/ (painel)
                 (Excel)       (Parquet por mês)  (classifica e agrega)
- API do IBGE ──► populacao.py ─────────────────────────┘
+ API do IBGE ──► populacao.py ─────────────────────────┘    └────► modelo_estrela.py ──► Power BI
 ```
 
 | Etapa | O que faz |
@@ -57,6 +57,7 @@ Filtros por período, local de residência (região ou UF, inclusive clicando no
 | [`padronizar.py`](pipeline/padronizar.py) | Unifica os layouts num Parquet por mês com colunas iguais, datas e códigos tratados |
 | [`populacao.py`](pipeline/populacao.py) | Baixa a população por UF e sexo do IBGE |
 | [`agregar.py`](pipeline/agregar.py) | Classifica as concessões (grupo de benefício, UF de residência, faixa etária, capítulo da CID, tipo de despacho, escolaridade) e gera as bases agregadas e a base detalhada |
+| [`modelo_estrela.py`](pipeline/modelo_estrela.py) | Reorganiza a base detalhada em modelo estrela (fato + dimensões) para o Power BI |
 | [`exportar_web.py`](pipeline/exportar_web.py) | Gera os dados compactos que o painel lê no navegador |
 
 As regras de classificação ficam em [`referencias.py`](pipeline/referencias.py).
@@ -83,9 +84,47 @@ python -m http.server 8000   # e abrir http://localhost:8000
 |---|---|---|
 | `dados/brutos/` | Excel originais do INSS | Não (regerado pelo pipeline) |
 | `dados/intermediarios/` | Microdados padronizados, um Parquet por mês | Não |
-| `dados/processados/microdados/` | Uma linha por concessão, já classificada; pronta para Power BI (*Obter Dados → Pasta*) | Não |
+| `dados/processados/microdados/` | Uma linha por concessão, já classificada, com todas as colunas em texto | Não |
+| `dados/processados/powerbi/` | Modelo estrela para o Power BI: fato por mês em `fato_concessoes/` e as tabelas `dim_*` | Não |
 | `dados/processados/*.parquet` | Bases agregadas, população e tabela de espécies | Sim |
 | `docs/` | O painel (HTML, CSS, JavaScript e os dados que ele lê) | Sim |
+
+## ❯ ᴍᴏᴅᴇʟᴏ ᴘᴀʀᴀ ᴏ ᴘᴏᴡᴇʀ ʙɪ
+
+A pasta `dados/processados/powerbi/` traz a base detalhada em modelo estrela: o fato guarda só chaves e números, e os nomes ficam nas dimensões. Assim os textos que se repetem 26 milhões de vezes (município, agência, descrição da CID) aparecem uma vez só, e o arquivo do Power BI fica menor e mais rápido de atualizar.
+
+Para montar no Power BI Desktop:
+
+1. **Fato:** *Obter Dados → Pasta*, apontando para `fato_concessoes/`, e *Combinar arquivos*. Novos meses entram sozinhos ao clicar em *Atualizar*.
+2. **Dimensões:** *Obter Dados → Parquet* para cada arquivo `dim_*.parquet`.
+3. **Relacionamentos** (todos de um para muitos, da dimensão para o fato, filtro em direção única):
+
+| Dimensão | Chave | O que traz |
+|---|---|---|
+| `dim_mes` | `MES` | Ano, mês, trimestre e rótulos como "jul/2025" |
+| `dim_especie` | `ESPECIE_COD` | Espécie, grupo de benefício, grande grupo do painel e natureza |
+| `dim_despacho` | `DESPACHO_COD` | Descrição do despacho e categoria (normal, judicial, análise documental...) |
+| `dim_uf` | `UF` | UF de residência, nome e região |
+| `dim_municipio` | `MUNICIPIO_COD` | Município de residência, UF e o campo `LOCAL_MAPA` para o visual de mapa |
+| `dim_agencia` | `AGENCIA_COD` | Agência que concedeu, UF da agência e se é de demandas judiciais |
+| `dim_cid` | `CID_COD` | CID, descrição, categoria de 3 caracteres e capítulo |
+| `dim_idade` | `IDADE` | Faixa etária |
+| `dim_perfil` | `PERFIL_ID` | Sexo, clientela, forma de filiação, ramo de atividade e escolaridade |
+
+Medidas úteis para começar:
+
+```DAX
+Concessões = COUNTROWS ( fato_concessoes )
+Valor médio (SM) = AVERAGE ( fato_concessoes[VALOR_SALARIOS_MINIMOS] )
+Dias até o despacho (mediana) = MEDIAN ( fato_concessoes[DIAS_ATE_DESPACHO] )
+```
+
+Dicas:
+
+- Use as colunas `*_ORDEM` em *Classificar por coluna* (faixa etária, escolaridade, grande grupo, categoria de despacho).
+- `dim_uf` é a UF de residência do fato; `dim_municipio[UF]` é só um atributo do município. Para filtrar estado, use `dim_uf`.
+- Toda chave sem informação aponta para uma linha "Não informado"; em `dim_cid`, benefícios que não são por incapacidade usam a chave `NA` ("Não se aplica"), como no painel.
+- Para taxas por habitante, importe `dados/processados/populacao_uf.parquet` e ligue `dim_uf[UF]` a ela (uma linha por UF, ano e sexo; escolha o ano na medida).
 
 ## ❯ ᴄʀɪᴛéʀɪᴏs ᴇ ʟɪᴍɪᴛᴀçõᴇs
 

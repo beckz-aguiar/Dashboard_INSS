@@ -8,7 +8,7 @@ Lê dados/intermediarios/concedidos_*.parquet (saída de padronizar.py) e grava 
 - especies.parquet: tabela de espécies (código, nome mais recente, grupo, natureza);
 - qualidade.parquet: indicadores de qualidade por mês (linhas sem UF, sem idade, etc.);
 - microdados/concedidos_AAAA_MM.parquet: uma linha por concessão, já com as classificações acima,
-  para ferramentas como o Power BI (fica fora do Git por causa do tamanho).
+  base de partida do modelo estrela do Power BI (modelo_estrela.py); fica fora do Git por causa do tamanho.
 
 Uso:
     python pipeline/agregar.py                   # bases agregadas + microdados
@@ -175,6 +175,15 @@ def nome_despacho(df: pd.DataFrame, nomes_por_codigo: dict[int, str]) -> pd.Seri
     return nome.where(~invalido, pelo_codigo)
 
 
+
+def codigo_despacho(df: pd.DataFrame, descricao: pd.Series, nomes_por_codigo: dict[int, str]) -> pd.Series:
+    """Alguns layouts trazem só o nome do despacho; nesses, o código vem do mapa nome -> código."""
+    codigo_por_nome: dict[str, int] = {}
+    for cod, nome in sorted(nomes_por_codigo.items()):
+        codigo_por_nome.setdefault(nome, cod)
+    codigo = pd.to_numeric(df["despacho_cod"], errors="coerce")
+    return codigo.fillna(descricao.map(codigo_por_nome)).astype("Int16")
+
 # --- Processamento de um mês -------------------------------------------------------------------
 
 def faixa(valores: pd.Series, faixas) -> pd.Series:
@@ -282,6 +291,7 @@ def classificar_mes(
             "ESPECIE_COD": df["especie_cod"],
             "GRUPO_BENEFICIO": saida["GRUPO_BENEFICIO"],
             "NATUREZA": saida["NATUREZA"],
+            "DESPACHO_COD": codigo_despacho(df, despacho_descricao, nomes_despacho),
             "DESPACHO": saida["DESPACHO"],
             "DESPACHO_DESCRICAO": texto_legivel(despacho_descricao),
             "SEXO": saida["SEXO"],

@@ -21,6 +21,14 @@ UFS = {
 UF_POR_NOME = {nome: sigla for sigla, (nome, _, _) in UFS.items()}
 UF_POR_CODIGO_IBGE = {codigo: sigla for sigla, (_, codigo, _) in UFS.items()}
 REGIAO_POR_UF = {sigla: regiao for sigla, (_, _, regiao) in UFS.items()}
+NOMES_UF = {
+    "RO": "Rondônia", "AC": "Acre", "AM": "Amazonas", "RR": "Roraima", "PA": "Pará", "AP": "Amapá",
+    "TO": "Tocantins", "MA": "Maranhão", "PI": "Piauí", "CE": "Ceará", "RN": "Rio Grande do Norte",
+    "PB": "Paraíba", "PE": "Pernambuco", "AL": "Alagoas", "SE": "Sergipe", "BA": "Bahia",
+    "MG": "Minas Gerais", "ES": "Espírito Santo", "RJ": "Rio de Janeiro", "SP": "São Paulo",
+    "PR": "Paraná", "SC": "Santa Catarina", "RS": "Rio Grande do Sul", "MS": "Mato Grosso do Sul",
+    "MT": "Mato Grosso", "GO": "Goiás", "DF": "Distrito Federal",
+}
 
 # Capítulos da CID-10: (primeiro código, último código, nome curto)
 CAPITULOS_CID = [
@@ -86,6 +94,21 @@ GRUPOS_POR_INCAPACIDADE = {
     "Auxílio por incapacidade temporária", "Aposentadoria por incapacidade permanente", "Auxílio-acidente",
     "BPC - Pessoa com deficiência",
 }
+
+# Os 12 grupos viram 6 grandes grupos nos gráficos de série (mais de 6 cores não se distinguem bem).
+MACRO_GRUPO = {
+    "Auxílio por incapacidade temporária": "Incapacidade temporária",
+    "Aposentadoria por idade": "Aposentadorias",
+    "Aposentadoria por tempo de contribuição": "Aposentadorias",
+    "Aposentadoria especial": "Aposentadorias",
+    "Aposentadoria por incapacidade permanente": "Aposentadorias",
+    "Salário-maternidade": "Salário-maternidade",
+    "BPC - Pessoa com deficiência": "BPC/LOAS",
+    "BPC - Pessoa idosa": "BPC/LOAS",
+    "Pensão por morte": "Pensão por morte",
+}
+ORDEM_MACRO = ["Incapacidade temporária", "Aposentadorias", "Salário-maternidade", "BPC/LOAS",
+               "Pensão por morte", "Outros benefícios"]
 
 
 def grupo_especie(codigo) -> str:
